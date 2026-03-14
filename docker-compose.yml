@@ -1,0 +1,25 @@
+services:
+  web:
+    build: 
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: monty-hall-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      # Mount the current directory on the host to /app in the container
+      # This enables Hot Module Replacement (HMR) when you edit files locally
+      - .:/app
+      
+      # Anonymous volume trick: Keep node_modules strictly inside the container
+      # This prevents the container's node_modules from polluting the host,
+      # and prevents host files from overwriting the container's linux-compiled modules.
+      - /app/node_modules
+      
+    # Run the dev server. Since node_modules is anonymous and empty on first run, 
+    # we chain 'npm install' before starting the dev server to ensure it's ready.
+    # In a real heavy project, you'd separate this, but for a Vite app it's very convenient.
+    command: sh -c "npm install --legacy-peer-deps && npm run dev -- --host"
+    environment:
+      - CHOKIDAR_USEPOLLING=true # Helps file watching work reliably across Docker mounts
+      - VITE_WATCH_USEPOLLING=true

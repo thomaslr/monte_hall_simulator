@@ -1,0 +1,13 @@
+FROM node:20-alpine
+
+# Set working directory
+WORKDIR /app
+
+# We don't copy the code in the Dockerfile because docker-compose will mount it.
+# This makes it a true strictly-dev container.
+
+# Expose Vite's default port
+EXPOSE 5173
+
+# The default command will be defined in docker-compose.yml to keep this flexible
+CMD ["npm", "run", "dev"]
